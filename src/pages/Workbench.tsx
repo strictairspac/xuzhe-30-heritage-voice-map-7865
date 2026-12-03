@@ -8,6 +8,8 @@ import FieldInput from '../components/FieldInput'
 import ResultPanel from '../components/ResultPanel'
 import ScenarioPicker from '../components/ScenarioPicker'
 import SectionHead from '../components/SectionHead'
+import SyllableComparison from '../components/SyllableComparison'
+import NotePanel from '../components/NotePanel'
 
 export default function Workbench() {
   const { items, role, runs } = useWorkspace()
@@ -16,6 +18,7 @@ export default function Workbench() {
   const [excluded, setExcluded] = useState<string[]>([])
   const [error, setError] = useState('')
   const run = runs[0]
+  const toneCost = Number(run?.parameters.tone ?? values.tone ?? 0.5)
   function choose(index: number) {
     setScenario(index)
     setValues({ ...scenarios[index].values })
@@ -25,7 +28,7 @@ export default function Workbench() {
     setExcluded(excluded.includes(id) ? excluded.filter(value => value !== id) : [...excluded, id])
   }
   return <main>
-    <SectionHead title={meta.modules[2]} hint="选择方案与输入记录，生成可以复核的结果。" />
+    <SectionHead title={meta.modules[2]} hint="选择方案与输入记录，生成可以复核的结果；在音节比对上为需要补听的音节写便签。" />
     <div className="work-grid">
       <form className="panel" noValidate onSubmit={event => {
         event.preventDefault()
@@ -45,6 +48,10 @@ export default function Workbench() {
         {error && <p className="feedback" role="alert">{error}</p>}
       </form>
       {run ? <ResultPanel result={run.result} /> : <section className="panel"><h2>等待演算</h2><p>{meta.method}</p></section>}
+    </div>
+    <div className="review-grid">
+      <SyllableComparison toneCost={toneCost} />
+      <NotePanel />
     </div>
   </main>
 }

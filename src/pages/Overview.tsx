@@ -6,7 +6,7 @@ import { useWorkspace } from '../store'
 import PlotPanel from '../components/PlotPanel'
 
 export default function Overview() {
-  const { items, runs, handoffs } = useWorkspace()
+  const { items, runs, handoffs, notes } = useWorkspace()
   const current = runs[0] || { result: evaluate(items, scenarios[0].values) }
   return <main>
     <section className="hero">
@@ -23,7 +23,7 @@ export default function Overview() {
     </section>
     <div className="overview-grid">
       <section className="panel"><h2>今日工作</h2><p>{meta.scenario}</p><ol className="inline-list">{meta.playbook.slice(0, 3).map(step => <li key={step}>{step}</li>)}</ol></section>
-      <section className="panel"><h2>工作区进度</h2><p>{items.length} 条{meta.unit} · {runs.length} 份演算 · {handoffs.length} 份已签发交接凭证</p>
+      <section className="panel"><h2>工作区进度</h2><p>{items.length} 条{meta.unit} · {runs.length} 份演算 · {handoffs.length} 份已签发交接凭证 · {notes.filter(note => note.status !== 'settled').length} 条在途补听便签</p>
         <Link className="app-link" to="/handoff">查看{meta.modules[3]}</Link>
       </section>
     </div>

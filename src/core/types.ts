@@ -16,4 +16,30 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type NoteStatus = 'open' | 'pending' | 'lost' | 'settled'
+export type NoteHistoryKind = 'created' | 'migrated' | 'ambiguous' | 'lost' | 'resolved' | 'settled'
+export type NoteHistoryEntry = { at: string; kind: NoteHistoryKind; message: string }
+export type NoteOrigin = { recordName: string; group: string; text: string; index: number; token: string }
+export type NoteLanding = { text: string; index: number }
+export type SyllableNote = {
+  id: string
+  recordId: string
+  /** 最初标注的句子与音节，历次改稿后始终保留 */
+  origin: NoteOrigin
+  content: string
+  /** open=已确定落点；pending=多种最省对法落点不一致，待复核员认定；lost=所有最省对法都找不到对应音节；settled=已结清 */
+  status: NoteStatus
+  /** 最近一次经唯一对法确认的落点（待定期间仍保留，作为下一轮重算起点） */
+  landing?: NoteLanding
+  /** pending 时：候选位置所对应的当前转写与候选下标 */
+  candidateText?: string
+  candidates?: number[]
+  /** lost 时：未能找到对应音节的那版转写 */
+  lostText?: string
+  history: NoteHistoryEntry[]
+  createdAt: string
+  updatedAt: string
+  settledAt?: string
+}
+export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; notes: SyllableNote[]; role: Role }

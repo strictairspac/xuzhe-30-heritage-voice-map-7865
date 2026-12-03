@@ -1,8 +1,8 @@
-import type { Handoff, Snapshot } from './types'
+import type { Handoff, Snapshot, SyllableNote } from './types'
 import { meta } from './workspace'
 
-export function exportHandoff(run: Snapshot, handoff?: Handoff) {
-  const text = JSON.stringify({ workspace: meta.title, run, handoff: handoff ?? null }, null, 2)
+export function exportHandoff(run: Snapshot, handoff?: Handoff, notes: SyllableNote[] = []) {
+  const text = JSON.stringify({ workspace: meta.title, run, handoff: handoff ?? null, notes }, null, 2)
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' }))
   const anchor = Object.assign(document.createElement('a'), {
     href: url,

@@ -5,10 +5,17 @@ const key = meta.slug + ':workspace:v1'
 
 export function readState(): State | undefined {
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const data = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<State> | null
     if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
-    if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
-    return data
+    const role = data.role
+    if (role !== 'operator' && role !== 'reviewer' && role !== 'reader') return
+    return {
+      items: data.items,
+      runs: data.runs,
+      handoffs: data.handoffs,
+      notes: Array.isArray(data.notes) ? data.notes : [],
+      role,
+    }
   } catch {
     return undefined
   }
